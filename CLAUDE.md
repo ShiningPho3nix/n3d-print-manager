@@ -161,7 +161,9 @@ no third party dependencies and no installation step.
    - Shows `pokemon_organizer.__version__` in the window title
 
 ### Data Files
-- **pokemon-dex.json** - Complete Pokemon database (Gen 1-9, 1025 Pokemon)
+- **pokemon-dex.json** - Complete Pokemon database (Gen 1-9, 1025 Pokemon),
+  plus `0000` for MissingNo., which has no official dex number but is a
+  popular print
 - **pokemon-status.json** - Tracks completion status (auto-generated)
 
 ## Key Concepts
@@ -279,7 +281,7 @@ a name that has a dex number but no exact base form, see Contradicting Dex
 Number:
 
 - Only **exact** matches on the comparison key count, no typo tolerance.
-  Against all 1025 names a fuzzy search misfiles: `Rose` scores 0.727 against
+  Against the whole database a fuzzy search misfiles: `Rose` scores 0.727 against
   `Roselia`.
 - A match lying inside a longer match is dropped, so `Porygon` does not
   compete with `Porygon-Z`.
@@ -390,8 +392,9 @@ or 4, so the stage can add matches but never misfile anything.
 20. **Wrong dex number, looks like a typo**: `0016 - Pidgeot - AMS.3mf` → `Designs/0018 - Pidgeot/` (warning)
 21. **Slug name**: `0025-pikachu-christmas.3mf` → `Designs/0025 - Pikachu/Christmas/`
 22. **All Profiles**: `0012 - Butterfree - All Profiles.3mf` → `Designs/0012 - Butterfree/`
+23. **Dex number 0000**: `0000 - Missingno - AMS - V1.1.3mf` → `Designs/0000 - MissingNo/`
 
-Scenarios 1-5, 10 and 13-22 are covered by `tests/test_classifier.py`.
+Scenarios 1-5, 10 and 13-23 are covered by `tests/test_classifier.py`.
 
 ## Maintenance
 
