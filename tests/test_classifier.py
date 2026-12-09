@@ -9,6 +9,7 @@ CASES = [
     ("0025 - Pikachu - AMS Profile.3mf", "0025 - Pikachu", "base"),
     ("0025+-+Pikachu+-+SPLIT+Profile+-+V3.3mf", "0025 - Pikachu", "base"),
     ("#0039+Jigglypuff+-+AMS+Profile+-+V1.1.3mf", "0039 - Jigglypuff", "base"),
+    ("025 - Pikachu - AMS.3mf", "0025 - Pikachu", "base"),
     ("0006 - Mega Charizard X - AMS.3mf", "0006 - Charizard/Mega Charizard X", "variant"),
     ("0065 - Mega Alakazam - AMS - V1.3mf", "0065 - Alakazam/Mega Alakazam", "variant"),
     ("0025 - Female Pikachu - AMS Profile.3mf", "0025 - Pikachu/Female Pikachu", "variant"),
@@ -25,6 +26,7 @@ CASES = [
     # a name that does not resemble the dex entry becomes its own variant folder
     ("0006 - Gigantamax - AMS.3mf", "0006 - Charizard/Gigantamax", "unmatched"),
     ("Great Ball - AMS.3mf", "Pokeballs/Great Ball", "pokeball"),
+    ("10 Pokeballs - AMS.3mf", "Pokeballs/10 Pokeballs", "pokeball"),
     # a ball name written as one word must not create a second folder
     ("PokeBall+-+AMS+Profile.3mf", "Pokeballs/Poke Ball", "pokeball"),
     ("Pokeball+-+Open+-+SPLIT+v1.2.3mf", "Pokeballs/Poke Ball", "pokeball"),
@@ -81,6 +83,7 @@ RESOLVED_BY_NAME = [
     ("Rose+Bulbasaur+-+AMS+Profile.3mf", "0001 - Bulbasaur/Rose Bulbasaur", "variant"),
     # Porygon inside Porygon-Z must not make the name ambiguous
     ("Mega Porygon-Z - AMS.3mf", "0474 - Porygon-Z/Mega Porygon-Z", "variant"),
+    ("3D Pikachu - AMS.3mf", "0025 - Pikachu/3D Pikachu", "variant"),
 ]
 
 UNRESOLVED = [

@@ -13,10 +13,11 @@ PROFILE_QUANTIFIER = "all"
 ClassificationKind = Literal["base", "variant", "unmatched", "pokeball"]
 
 TYPO_SIMILARITY_THRESHOLD = 0.7
+DEX_NUMBER_LENGTH = 4
 
 SEGMENT_SEPARATOR_PATTERN = re.compile(r"\s+-\s+")
 EXTENSION_PATTERN = re.compile(r"\.([A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*)$")
-DEX_NUMBER_PATTERN = re.compile(r"^[0-9]{4}")
+DEX_NUMBER_PATTERN = re.compile(r"^(?:[0-9]{4}|[0-9]{1,3}(?![0-9A-Za-z]))")
 INVALID_PATH_CHARS_PATTERN = re.compile(r'[<>:"/\\|?*]')
 PROFILE_WORD_PATTERN = re.compile(r"^(AMS|SPLIT|MC|Profile|V[0-9]|w/)", re.IGNORECASE)
 NAME_TOKEN_PATTERN = re.compile(r"[^\s-]+")
@@ -264,34 +265,7 @@ def find_contradicting_dex_number(
     return named_dex_number
 
 
-def classify_name(raw_name: str, dex: dict[str, str]) -> Classification | None:
-    normalized = normalize_name(raw_name)
-
-    dex_match = DEX_NUMBER_PATTERN.match(normalized)
-
-    if dex_match:
-        dex_number = dex_match.group()
-        base_name = dex.get(dex_number)
-        if base_name is None:
-            return classify_pokeball(normalized)
-        after_dex = re.sub(rf"^{dex_number}\s*-?\s*", "", normalized)
-        pokemon_name = " ".join(split_name_words(after_dex))
-        classification = classify_pokemon(
-            dex_number, base_name, pokemon_name, resolved_by_name=False
-        )
-        named_dex_number = find_contradicting_dex_number(
-            classification, dex_number, pokemon_name, dex
-        )
-        if named_dex_number is None:
-            return classification
-        return classify_pokemon(
-            named_dex_number,
-            dex[named_dex_number],
-            pokemon_name,
-            resolved_by_name=False,
-            overruled_dex_number=dex_number,
-        )
-
+def classify_without_dex_number(normalized: str, dex: dict[str, str]) -> Classification | None:
     pokeball = classify_pokeball(normalized)
     if pokeball is not None:
         return pokeball
@@ -302,3 +276,37 @@ def classify_name(raw_name: str, dex: dict[str, str]) -> Classification | None:
         return None
 
     return classify_pokemon(dex_number, dex[dex_number], pokemon_name, resolved_by_name=True)
+
+
+def classify_name(raw_name: str, dex: dict[str, str]) -> Classification | None:
+    normalized = normalize_name(raw_name)
+
+    dex_match = DEX_NUMBER_PATTERN.match(normalized)
+
+    if dex_match:
+        dex_number = dex_match.group().zfill(DEX_NUMBER_LENGTH)
+        is_short_dex_number = len(dex_match.group()) < DEX_NUMBER_LENGTH
+        base_name = dex.get(dex_number)
+        if base_name is None:
+            return classify_pokeball(normalized)
+        after_dex = re.sub(r"^\s*-?\s*", "", normalized[dex_match.end() :])
+        pokemon_name = " ".join(split_name_words(after_dex))
+        classification = classify_pokemon(
+            dex_number, base_name, pokemon_name, resolved_by_name=False
+        )
+        named_dex_number = find_contradicting_dex_number(
+            classification, dex_number, pokemon_name, dex
+        )
+        if named_dex_number is None:
+            if is_short_dex_number and classification.kind == "unmatched":
+                return classify_without_dex_number(normalized, dex)
+            return classification
+        return classify_pokemon(
+            named_dex_number,
+            dex[named_dex_number],
+            pokemon_name,
+            resolved_by_name=False,
+            overruled_dex_number=dex_number,
+        )
+
+    return classify_without_dex_number(normalized, dex)
