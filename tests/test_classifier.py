@@ -54,6 +54,7 @@ CASES = [
     ("0250-ho-oh", "0250 - Ho-Oh", "base"),
     # "All" in front of a profile marker belongs to the marker
     ("0012 - Butterfree - All Profiles.3mf", "0012 - Butterfree", "base"),
+    ("0000 - Missingno - AMS - V1.1.3mf", "0000 - MissingNo", "base"),
 ]
 
 MISSPELLED = [
