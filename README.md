@@ -109,6 +109,7 @@ Every file goes through four stages, first match wins:
 | `0001 - Bulbasaur - Christmas - AMS.3mf` | `Designs/0001 - Bulbasaur/Christmas/` |
 | `0006 - Gigantamax - AMS.3mf` (name does not match) | `Designs/0006 - Charizard/Gigantamax/` |
 | `0009 - Butterfree - AMS.3mf` (wrong dex number) | `Designs/0012 - Butterfree/` |
+| `025 - Pikachu - AMS.3mf` (short dex number) | `Designs/0025 - Pikachu/` |
 | `Great Ball - AMS.3mf` | `Designs/Pokeballs/Great Ball/` |
 | `Rose Bulbasaur - AMS Profile.3mf` (no dex number) | `Designs/0001 - Bulbasaur/Rose Bulbasaur/` |
 | `Pikachu and Eevee - AMS.3mf` (no dex number, two names) | `_Unsorted/3mf/` |

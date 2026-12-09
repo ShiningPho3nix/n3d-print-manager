@@ -5,6 +5,8 @@
 ### Dex Number
 - **Definition**: Unique number of a Pokemon in the National Pokedex
 - **Format**: 4-digit number with leading zeros (e.g. `0001`, `0025`, `0384`)
+- **In file names**: 1 to 4 digits, shorter numbers are padded to 4
+  (`025` and `#25` both mean `0025`)
 - **Examples**:
   - 0001 = Bulbasaur
   - 0025 = Pikachu
