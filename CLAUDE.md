@@ -220,6 +220,8 @@ events so they can be reviewed. A correct base form stays a verbose `detail`.
 - Format 1: `{dex#} - {name} - {profile} - {version}.3mf`
 - Format 2: `{dex#}+-+{name}+-+{profile}.3mf` (URL encoded)
 - Format 3: `{dex#}-{name}-{variant}` (URL slug, typical for archive names)
+- `{dex#}` has 1 to 4 digits: `025 - Pikachu` and `#25 Pikachu` sort as
+  `0025`, see Short Dex Numbers
 - Pokeballs: `{ball_name} - {profile}.3mf` (no dex number)
 
 ## Important Implementation Details
@@ -276,7 +278,7 @@ events so they can be reviewed. A correct base form stays a verbose `detail`.
 
 ### Name Fallback
 The dex number stays the primary way to a Pokemon. A name that starts without
-4 digits is looked up by name, after the Pokeball check. The same lookup checks
+a dex number is looked up by name, after the Pokeball check. The same lookup checks
 a name that has a dex number but no exact base form, see Contradicting Dex
 Number:
 
@@ -309,6 +311,22 @@ as long as the name does not clearly say otherwise:
 - Regular variants find their own dex number and stay put (`Mega Charizard X`,
   `Rose Bulbasaur`). Two Pokemon in one name, a real typo or `Nidoran` resolve
   to nothing and keep the dex number.
+
+### Short Dex Numbers
+A dex number has 1 to 4 digits. Archives write `025` or `#25` as well, the
+database keys always have 4 digits:
+
+- A short number is padded with `zfill(DEX_NUMBER_LENGTH)` and then runs
+  through the same chain as a 4-digit one: base form, variant, typo,
+  Contradicting Dex Number. `009 - Butterfree` sorts as `0012 - Butterfree`.
+- A short number must not be followed by a letter or digit, otherwise
+  `3D Pikachu` would be Pokemon 0003. A 4-digit number has no such guard,
+  `0025Pikachu` resolves as before.
+- A short number may be a count. If its name neither resembles the Pokemon nor
+  names another one (`unmatched`), the number is not trusted and the name is
+  classified by `classify_without_dex_number()`, as if it had no dex number.
+  `10 Pokeballs` stays a Pokeball instead of `0010 - Caterpie/Pokeballs`, and
+  folders named `12` or `123` resolve to nothing.
 
 ### Classification Chain
 Four stages, in this order:
@@ -393,8 +411,11 @@ or 4, so the stage can add matches but never misfile anything.
 21. **Slug name**: `0025-pikachu-christmas.3mf` → `Designs/0025 - Pikachu/Christmas/`
 22. **All Profiles**: `0012 - Butterfree - All Profiles.3mf` → `Designs/0012 - Butterfree/`
 23. **Dex number 0000**: `0000 - Missingno - AMS - V1.1.3mf` → `Designs/0000 - MissingNo/`
+24. **Short dex number**: `025 - Pikachu - AMS.3mf` → `Designs/0025 - Pikachu/`
+25. **Count, not a dex number**: `10 Pokeballs - AMS.3mf` → `Designs/Pokeballs/10 Pokeballs/`
+26. **Digit glued to a word**: `3D Pikachu - AMS.3mf` → `Designs/0025 - Pikachu/3D Pikachu/` (warning)
 
-Scenarios 1-5, 10 and 13-23 are covered by `tests/test_classifier.py`.
+Scenarios 1-5, 10 and 13-26 are covered by `tests/test_classifier.py`.
 
 ## Maintenance
 
@@ -442,6 +463,10 @@ Defender may ask. Signing costs money and is out of scope.
 - A slug cannot tell a word separator from a hyphen that belongs to a variant:
   `0658-ash-greninja` sorts into `Ash Greninja`, a separate folder from
   `Ash-Greninja`.
+- A short dex number has to be confirmed by the name: `006 - Gigantamax` lands
+  in `_Unsorted/3mf/`, while `0006 - Gigantamax` sorts into
+  `0006 - Charizard/Gigantamax`. A count in front of a Pokemon name reads as a
+  wrong dex number: `2 Pikachu` sorts as `0025 - Pikachu`, the `2` is lost.
 - Windows reserved device names (CON, NUL, AUX, PRN, COM1-9, LPT1-9) are not
   special cased. No Pokemon name collides with them, and every main folder is
   prefixed with its dex number, so this is theoretical.
